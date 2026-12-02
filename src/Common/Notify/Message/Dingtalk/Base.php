@@ -34,7 +34,7 @@ abstract class Base extends SplBean implements MessageInterface
 
     public function getServerText()
     {
-        return PHP_EOL . implode(PHP_EOL, [
+        return PHP_EOL . PHP_EOL . implode(PHP_EOL, [
                 '系统：' . config('SERVER_NAME'),
                 '服务器：' . config('SERVNAME'),
                 '服务器时间：' . date(DateUtils::FULL) . ' （' . DateUtils::getTimeZoneUTC() . '）'

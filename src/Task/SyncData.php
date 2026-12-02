@@ -3,6 +3,8 @@
 namespace BasicHub\EsCore\Task;
 
 use BasicHub\EsCore\Common\Classes\CtxManager;
+use BasicHub\EsCore\Common\Classes\DateUtils;
+use BasicHub\EsCore\Common\Notify\NotifyFactory;
 use EasySwoole\Mysqli\QueryBuilder;
 use EasySwoole\ORM\AbstractModel;
 use EasySwoole\Task\AbstractInterface\TaskInterface;
@@ -24,13 +26,17 @@ class SyncData implements TaskInterface
      */
     protected $data = [];
 
-    protected $warnTitle = '';
-
     /**
-     * 报警通知数据
+     * 同步失败的详细信息收集
      * @var array
      */
-    protected $warnText = [];
+    protected $syncFailedItems = [];
+
+    /**
+     * 删除通知的详细信息收集
+     * @var array
+     */
+    protected $deleteNoticeItems = [];
 
     /**
      * 备份删除的日志标识
@@ -62,11 +68,121 @@ class SyncData implements TaskInterface
             }
         }
 
-        // 一起处理上报webhook
-        if (!empty($this->warnText)) {
-            $text = implode("\n\n", $this->warnText);
-            notify_text($text, $this->warnTitle);
+        // 发送同步失败通知
+        $this->sendSyncFailedNotification();
+
+        // 发送删除通知
+        $this->sendDeleteNotification();
+    }
+
+    /**
+     * 发送同步失败通知
+     */
+    protected function sendSyncFailedNotification()
+    {
+        if (empty($this->syncFailedItems)) {
+            return;
         }
+
+        $servname = config('SERVNAME');
+        $servername = config('SERVER_NAME');
+        $datetime = date(DateUtils::FULL) . ' （' . DateUtils::getTimeZoneUTC() . '）';
+
+        $messages = [];
+
+        // 飞书卡片
+        $messages[NotifyFactory::PLATFORM_FEISHU] = new \BasicHub\EsCore\Common\Notify\Message\Feishu\CardSyncFailed([
+            'title' => '数据同步失败',
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->syncFailedItems,
+            'isAtAll' => true
+        ]);
+
+        // 钉钉 Markdown
+        $messages[NotifyFactory::PLATFORM_DINGTALK] = new \BasicHub\EsCore\Common\Notify\Message\Dingtalk\SyncFailed([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->syncFailedItems,
+            'isAtAll' => true
+        ]);
+
+        // 企业微信 Markdown
+        $messages[NotifyFactory::PLATFORM_WECOM] = new \BasicHub\EsCore\Common\Notify\Message\WeCom\SyncFailed([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->syncFailedItems,
+            'isAtAll' => true
+        ]);
+
+        // 微信普通文本
+        $messages[NotifyFactory::PLATFORM_WECHAT] = new \BasicHub\EsCore\Common\Notify\Message\Wechat\SyncFailed([
+            'servername' => $servname,
+            'project' => $servername,
+            'items' => $this->syncFailedItems,
+        ]);
+
+        notify_message_list($messages);
+    }
+
+    /**
+     * 发送删除通知
+     */
+    protected function sendDeleteNotification()
+    {
+        if (empty($this->deleteNoticeItems)) {
+            return;
+        }
+
+        $servname = config('SERVNAME');
+        $servername = config('SERVER_NAME');
+        $datetime = date(DateUtils::FULL) . ' （' . DateUtils::getTimeZoneUTC() . '）';
+
+        $messages = [];
+
+        // 飞书卡片
+        $messages[NotifyFactory::PLATFORM_FEISHU] = new \BasicHub\EsCore\Common\Notify\Message\Feishu\CardDeleteNotice([
+            'title' => '数据删除通知',
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->deleteNoticeItems,
+            'backupKey' => $this->delBakupKey,
+            'isAtAll' => false
+        ]);
+
+        // 钉钉 Markdown
+        $messages[NotifyFactory::PLATFORM_DINGTALK] = new \BasicHub\EsCore\Common\Notify\Message\Dingtalk\DeleteNotice([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->deleteNoticeItems,
+            'backupKey' => $this->delBakupKey,
+            'isAtAll' => false
+        ]);
+
+        // 企业微信 Markdown
+        $messages[NotifyFactory::PLATFORM_WECOM] = new \BasicHub\EsCore\Common\Notify\Message\WeCom\DeleteNotice([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $this->deleteNoticeItems,
+            'backupKey' => $this->delBakupKey,
+            'isAtAll' => false
+        ]);
+
+        // 微信普通文本
+        $messages[NotifyFactory::PLATFORM_WECHAT] = new \BasicHub\EsCore\Common\Notify\Message\Wechat\DeleteNotice([
+            'servername' => $servname,
+            'project' => $servername,
+            'items' => $this->deleteNoticeItems,
+            'backupKey' => $this->delBakupKey,
+        ]);
+
+        notify_message_list($messages);
     }
 
     protected function doSync($className)
@@ -123,8 +239,12 @@ class SyncData implements TaskInterface
                 $orgs[$pk] = is_bool($insertId) ? $data[$pk] : $insertId;
             }
         } catch (\Exception|\Throwable $e) {
-            $this->warnTitle = '数据同步失败';
-            $this->warnText[] = "数据同步失败 class=$className, 错误信息= {$e->getMessage()}, data=" . json_encode($data, JSON_UNESCAPED_UNICODE);
+            // 收集同步失败信息
+            $this->syncFailedItems[] = [
+                'className' => $className,
+                'errorMessage' => $e->getMessage(),
+                'failedData' => json_encode($data, JSON_UNESCAPED_UNICODE)
+            ];
         }
 
         // 清除缓存， 由对应model事件执行
@@ -151,13 +271,12 @@ class SyncData implements TaskInterface
                 // 执行删除
                 $rowCount = $row->destroy();
 
-                // 不论成功失败，上报
-                $this->warnTitle = '数据删除通知';
-                $text = "- Class: {$className}\n";
-                $text .= "- 删除行数: {$rowCount}\n";
-                $text .= "- 执行SQL：{$row->lastQuery()->getLastQuery()}\n";
-                $text .= "- 如需误删恢复，请查日志关键字：{$this->delBakupKey}";
-                $this->warnText[] = $text;
+                // 收集删除通知信息
+                $this->deleteNoticeItems[] = [
+                    'className' => $className,
+                    'rowCount' => $rowCount,
+                    'executedSql' => $row->lastQuery()->getLastQuery()
+                ];
             }
 
             // 删缓存, 由对应model事件执行

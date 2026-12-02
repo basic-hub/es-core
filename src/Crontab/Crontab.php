@@ -33,22 +33,23 @@ class Crontab extends AbstractCronTask
         return '执行失败： ' . __CLASS__;
     }
 
-    public function throwable($row, string $message)
+    public function throwable($row, string $message, &$crontabErrorItems = [])
     {
         trace($message . ', task status=' . json_encode(TaskManager::getInstance()->status()), 'error');
-        $text = implode(" \n\n ", [
-            '### **Crontab异常**',
-            '- 服务器: ' . config('SERVNAME'),
-            '- 项 目：' . config('SERVER_NAME'),
-            "- id: {$row['id']}",
-            "- name: {$row['name']}",
-            "- 详 情：$message",
-        ]);
-        notify_text($text);
+
+        // 收集异常信息到引用参数
+        $crontabErrorItems[] = [
+            'id' => $row['id'] ?? '',
+            'name' => $row['name'] ?? '',
+            'message' => $message,
+        ];
     }
 
     public function run(int $taskId, int $workerIndex)
     {
+        // 使用局部变量收集异常信息,避免内存泄漏
+        $crontabErrorItems = [];
+
         $config = config('CRONTAB');
         $Drive = $this->driver($config['driver']);
         $backupFile = $config['backup'] ?: (config('LOG.dir') . '/crontab.data');
@@ -76,7 +77,7 @@ class Crontab extends AbstractCronTask
         $task = TaskManager::getInstance();
         foreach ($list as $value) {
             if ( ! CronExpression::isValidExpression($value['rule'])) {
-                $this->throwable($value, "运行规则设置错误 {$value['rule']}");
+                $this->throwable($value, "运行规则设置错误 {$value['rule']}", $crontabErrorItems);
                 continue;
             }
 
@@ -90,7 +91,7 @@ class Crontab extends AbstractCronTask
                 $args = json_decode($args, true);
             }
             if ( ! is_array($args)) {
-                $this->throwable($value, "定时任务参数解析失败: args=" . var_export($value['args'], true));
+                $this->throwable($value, "定时任务参数解析失败: args=" . var_export($value['args'], true), $crontabErrorItems);
                 continue;
             }
 
@@ -99,7 +100,7 @@ class Crontab extends AbstractCronTask
                 $runClass = $namespace . $runClass;
             }
             if (empty($runClass) || empty($value['method']) || ! class_exists($runClass) || ! method_exists($runClass, $value['method'])) {
-                $this->throwable($value, "参数异常: run class: $runClass, run method: {$value['method']}");
+                $this->throwable($value, "参数异常: run class: $runClass, run method: {$value['method']}", $crontabErrorItems);
                 continue;
             }
             $value['eclass'] = $runClass;
@@ -117,14 +118,71 @@ class Crontab extends AbstractCronTask
                 $Drive->update($value['id'], $disabled);
             }
 
-            $this->deliveryFinish($finish, $value);
+            $this->deliveryFinish($finish, $value, $crontabErrorItems);
         }
+
+        // 发送Crontab异常通知
+        $this->sendCrontabErrorNotification($crontabErrorItems);
     }
 
-    protected function deliveryFinish($deliveryCode, $item)
+    /**
+     * 发送Crontab异常通知
+     * @param array $crontabErrorItems 异常信息列表
+     */
+    protected function sendCrontabErrorNotification($crontabErrorItems)
+    {
+        if (empty($crontabErrorItems)) {
+            return;
+        }
+
+        $servname = config('SERVNAME');
+        $servername = config('SERVER_NAME');
+        $datetime = date('Y-m-d H:i:s');
+
+        $messages = [];
+
+        // 飞书卡片
+        $messages[\BasicHub\EsCore\Common\Notify\NotifyFactory::PLATFORM_FEISHU] = new \BasicHub\EsCore\Common\Notify\Message\Feishu\CardCrontabError([
+            'title' => 'Crontab异常',
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $crontabErrorItems,
+            'isAtAll' => true
+        ]);
+
+        // 钉钉 Markdown
+        $messages[\BasicHub\EsCore\Common\Notify\NotifyFactory::PLATFORM_DINGTALK] = new \BasicHub\EsCore\Common\Notify\Message\Dingtalk\CrontabError([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $crontabErrorItems,
+            'isAtAll' => true
+        ]);
+
+        // 企业微信 Markdown
+        $messages[\BasicHub\EsCore\Common\Notify\NotifyFactory::PLATFORM_WECOM] = new \BasicHub\EsCore\Common\Notify\Message\WeCom\CrontabError([
+            'servername' => $servname,
+            'project' => $servername,
+            'datetime' => $datetime,
+            'items' => $crontabErrorItems,
+            'isAtAll' => true
+        ]);
+
+        // 微信普通文本
+        $messages[\BasicHub\EsCore\Common\Notify\NotifyFactory::PLATFORM_WECHAT] = new \BasicHub\EsCore\Common\Notify\Message\Wechat\CrontabError([
+            'servername' => $servname,
+            'project' => $servername,
+            'items' => $crontabErrorItems,
+        ]);
+
+        notify_message_list($messages);
+    }
+
+    protected function deliveryFinish($deliveryCode, $item, &$crontabErrorItems = [])
     {
         if ($deliveryCode <= 0) {
-            $this->throwable($item, "投递失败: 返回值={$deliveryCode}, id={$item['id']}, name={$item['name']}");
+            $this->throwable($item, "投递失败: 返回值={$deliveryCode}, id={$item['id']}, name={$item['name']}", $crontabErrorItems);
         }
     }
 
