@@ -30,7 +30,7 @@ trait MenuTrait
         $this->success($result);
     }
 
-    public function _add($return = false)
+    public function add()
     {
         // 如果name不为空，检查唯一性
         $name = $this->post['name'] ?? '';
@@ -40,13 +40,13 @@ trait MenuTrait
                 return $this->error(Code::ERROR_OTHER, Dictionary::ADMIN_MENUTRAIT_1);
             }
         }
-        return parent::_add($return);
+        return parent::_add();
     }
 
     /**
      * Client vue-router
      */
-    public function _getMenuList($return = false)
+    final public function _getMenuList($return = false)
     {
         $userMenus = $this->getUserMenus();
         if ( ! is_null($userMenus) && empty($userMenus)) {
@@ -63,7 +63,7 @@ trait MenuTrait
      * 所有菜单树形结构
      * @return void
      */
-    public function _treeList($return = false)
+    final public function _treeList($return = false)
     {
         $treeData = $this->Model->getTree();
         return $return ? $treeData : $this->success($treeData);

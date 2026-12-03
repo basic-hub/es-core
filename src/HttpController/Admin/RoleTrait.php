@@ -14,7 +14,7 @@ trait RoleTrait
         return $this->_search($where);
     }
 
-    public function _options($return = false)
+    final public function _options($return = false)
     {
         $options = $this->Model->order('sort', 'asc')->field(['id', 'name'])->where('status', 1)->all();
         $result = [];
@@ -27,7 +27,7 @@ trait RoleTrait
         return $return ? $result : $this->success($result);
     }
 
-    public function _showAdmin($return = false)
+    final public function _showAdmin($return = false)
     {
         $id = $this->get['id'];
         $Admin = model_admin('admin');

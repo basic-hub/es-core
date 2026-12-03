@@ -25,7 +25,7 @@ trait PubTrait
         return $this->_login();
     }
 
-    public function _login($return = false)
+    final public function _login($return = false)
     {
         $array = $this->post;
         if ( ! isset($array['username'])) {
