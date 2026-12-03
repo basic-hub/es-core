@@ -23,7 +23,7 @@ trait GameTrait
         return $this->_search($where);
     }
 
-    public function _gkey($return = false)
+    final public function _gkey($return = false)
     {
         mt_srand();
         $logPreix = mt_rand(10, 20);
@@ -40,7 +40,7 @@ trait GameTrait
         return $return ? $sign : $this->success($sign);
     }
 
-    public function _options($return = false)
+    final public function _options($return = false)
     {
         $options = $this->Model->where('status', 1)->order('sort', 'asc')->field(['id', 'name'])->all();
         $result = [];

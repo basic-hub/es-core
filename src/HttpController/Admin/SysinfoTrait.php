@@ -20,7 +20,7 @@ trait SysinfoTrait
         return $this->_search($where);
     }
 
-    public function _add($return = false)
+    public function add()
     {
         if ($this->isHttpPost()) {
             $this->__writeBefore();
@@ -29,15 +29,15 @@ trait SysinfoTrait
                 throw new HttpParamException('varname exist: ' . $this->post['varname']);
             }
         }
-        return parent::_add($return);
+        return parent::_add();
     }
 
-    public function _edit($return = false)
+    public function edit()
     {
         if ($this->isHttpPost()) {
             $this->__writeBefore();
         }
-        return parent::_edit($return);
+        return parent::_edit();
     }
 
     protected function __writeBefore()

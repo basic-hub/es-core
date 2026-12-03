@@ -25,7 +25,7 @@ trait PackageTrait
         return $this->_search($where);
     }
 
-    public function _saveKeyValue($return = false)
+    final public function _saveKeyValue($return = false)
     {
         $model = $this->__getModel();
         if (empty($this->post['kv']) || empty($this->post['name'])) {
@@ -43,7 +43,7 @@ trait PackageTrait
         return $return ? $model->toArray() : $this->success();
     }
 
-    public function _options($return = false)
+    final public function _options($return = false)
     {
         // 除了extension外的所有字段
         $options = $this->Model->order('p.gameid', 'desc')

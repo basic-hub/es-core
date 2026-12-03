@@ -36,7 +36,7 @@ trait AdminTrait
      * @param false $return 是否返回数据，而不是输出
      * @return array
      */
-    public function _getUserInfo($return = false)
+    final public function _getUserInfo($return = false)
     {
         $config = [
             'sysinfo' => sysinfo()
@@ -73,7 +73,7 @@ trait AdminTrait
     /**
      * 用户权限码
      */
-    public function _getPermCode($return = false)
+    final public function _getPermCode($return = false)
     {
         /** @var \App\Model\Admin\Menu $model */
         $model = model_admin('Menu');
@@ -100,7 +100,7 @@ trait AdminTrait
         }
     }
 
-    public function _modify($return = false)
+    final public function _modify($return = false)
     {
         $userInfo = $this->operinfo;
 
@@ -140,7 +140,7 @@ trait AdminTrait
         }
     }
 
-    public function _getToken($return = false)
+    final public function _getToken($return = false)
     {
         // 此接口比较重要，只允许超级管理员调用
         if ( ! $this->isSuper()) {

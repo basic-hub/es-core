@@ -203,7 +203,7 @@ trait HttpTrackerTrait
     }
 
     // 单条复发
-    public function _repeat($return = false)
+    final public function _repeat($return = false)
     {
         if (empty($this->post['point_id']) || empty($this->post['instime'])) {
             throw new HttpParamException('point_id 或 instime 不能为空');
@@ -226,7 +226,7 @@ trait HttpTrackerTrait
     }
 
     // 试运行，查询count
-    public function _count($return = false)
+    final public function _count($return = false)
     {
         $builder = $this->_builder()->getOne($this->Model->tableName(), "count(`point_id`) as count");
         $sql = $builder->getLastQuery();

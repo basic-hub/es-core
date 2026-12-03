@@ -213,15 +213,6 @@ trait AuthTrait
         return $this->operinfo['role']['menu'] ?? [];
     }
 
-    protected function ifRunBeforeAction()
-    {
-        foreach (['__before__common', '__before_' . $this->getActionName()] as $beforeAction) {
-            if (method_exists(static::class, $beforeAction)) {
-                $this->$beforeAction();
-            }
-        }
-    }
-
     protected function __getModel(): AbstractModel
     {
         $request = array_merge($this->get, $this->post);
@@ -246,7 +237,7 @@ trait AuthTrait
     /**
      * @return bool|int|void
      */
-    public function _add($return = false)
+    final public function _add($return = false)
     {
         if ($this->isHttpPost()) {
             $result = $this->Model->data($this->post)->save();
@@ -258,7 +249,7 @@ trait AuthTrait
         }
     }
 
-    public function _edit($return = false)
+    final public function _edit($return = false)
     {
         $model = $this->__getModel();
         $request = array_merge($this->get, $this->post);
@@ -283,7 +274,7 @@ trait AuthTrait
     /**
      * @param bool $return 是否需要返回目标数据
      */
-    public function _del($return = false)
+    final public function _del($return = false)
     {
         $model = $this->__getModel();
         $result = $model->destroy();
@@ -294,7 +285,7 @@ trait AuthTrait
         }
     }
 
-    public function _change($return = false)
+    final public function _change($return = false)
     {
         $post = $this->post;
         $pk = $this->Model->getPk();
@@ -331,7 +322,7 @@ trait AuthTrait
         return $this->_index();
     }
 
-    public function _index($return = false)
+    final public function _index($return = false)
     {
         if ( ! $this->Model instanceof AbstractModel) {
             throw new HttpParamException(lang(Dictionary::PARAMS_ERROR));
@@ -581,7 +572,7 @@ trait AuthTrait
      * @return void
      * @throws \HttpParamException
      */
-    public function _uploadPart($return = false)
+    final public function _uploadPart($return = false)
     {
         $ext = pathinfo($this->input['filename'], PATHINFO_EXTENSION);
         if ($this->input['type'] === 'start') {
