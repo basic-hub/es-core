@@ -58,8 +58,8 @@ composer require basic-hub/es-core
 
 ```
 src/
-├── Common/                           # 核心通用组件
-│   ├── Classes/                      # 自定义工具类
+├── Common/                          # 核心通用组件
+│   ├── Classes/                     # 自定义工具类
 │   │   ├── CtxManager               # 协程上下文管理器（增强版）
 │   │   ├── DateUtils                # 时间日期时区处理工具
 │   │   ├── ExceptionTrigger         # 异常上报处理器（Redis/HTTP）
@@ -69,24 +69,47 @@ src/
 │   │   ├── TablePart                # 数据库分区自动管理
 │   │   ├── Tree                     # 树形结构处理
 │   │   └── XlsWriter                # Excel 导入导出
-│   ├── CloudLib/                     # 多云服务商统一接口
-│   │   └── 支持腾讯云、阿里云（可扩展）
-│   ├── Exception/                    # 自定义异常类
-│   ├── Http/                         # HTTP 相关配置
+│   ├── CloudLib/                    #支持腾讯云、阿里云（可扩展）             # 多云服务商统一接口
+│   │   ├── Call                     # 第三方拨打电话
+│   │   ├── Captcha                  # 云验证码（滑块、拼图、无感）
+│   │   ├── Cdn                      # CDN-内容分发网络
+│   │   ├── Dns                      # Dns解析
+│   │   ├── Domain                   # 域名查询、其他操作
+│   │   ├── Email                    # 邮件推送
+│   │   ├── Expense                  # 云账号消耗拉取
+│   │   ├── Geo                      # IP地址解析、ISO码转换（alpha2、alpha3）、ISP
+│   │   ├── Nas                      # Nas存储
+│   │   ├── Sms                      # 短信
+│   │   ├── Ssl                      # SSL证书管理
+│   │   ├── Storage                  # 对象存储
+│   │   └── Sts                      # 临时访问密钥管理
+│   ├── Exception/                   # 自定义异常类
+│   ├── Http/                        # HTTP 相关配置
+│   │   ├── HCurl                    # http请求类（协程客户端）
+│   │   ├── Hurl                     # http请求类（curl客户端）
 │   │   └── Code                     # HTTP 响应状态码（可继承扩展）
-│   ├── Language/                     # 国际化 (I18N)
+│   ├── Language/                    # 国际化 (I18N)
 │   │   ├── Dictionary               # 国际化字典（可继承扩展）
 │   │   └── Languages                # I18N 助手类
-│   ├── Logs/                         # 自定义日志处理器
-│   ├── Notify/                       # 多平台消息推送
+│   ├── Logs/                        # 自定义日志处理器
+│   ├── Notify/                      # 多平台消息推送
 │   │   ├── App                      # 应用内推送
+│   │   │    ├─ Dingtalk             # 钉钉内部应用
+│   │   │    ├─ Feishu               # 飞书自建应用
+│   │   │    └─ WeCom                # 企业微信应用
 │   │   ├── Template                 # 微信模板消息
 │   │   ├── Webhook                  # Webhook 机器人
+│   │   │    ├─ Dingtalk             # 钉钉自定义机器人
+│   │   │    ├─ Feishu               # 飞书自定义机器人
+│   │   │    ├─ WeCom                # 企业微信机器人
+│   │   │    ├─ Discord              
+│   │   │    ├─ MicrosoftTeams              
+│   │   │    ├─ Slack              
+│   │   │    └─ Telegram             
 │   │   └── Message                  # 消息模板基类
-│   ├── Geo/                          # IP 地理位置解析
-│   ├── Openssl/                      # 加密解密（RSA/AES，可扩展）
-│   └── OrmCache/                     # 模型缓存（String/Hash/Set/SplArray）
-├── Consumer/                         # 自定义消费进程
+│   ├── Openssl/                     # 加密解密（RSA/AES，可扩展）
+│   └── OrmCache/                    # 模型缓存（String/Hash/Set/SplArray）
+├── Consumer/                        # 自定义消费进程
 │   └── 支持多任务同进程处理，Redis 队列消费
 ├── Crontab/                          # 定时任务系统
 │   └── 支持动态开关、环境控制、参数传递
@@ -107,6 +130,7 @@ src/
 ├── WebSocket/                        # WebSocket 控制器
 ├── EventInitialize                  # EasySwoole 初始化事件封装
 ├── EventMainServerCreate            # EasySwoole 主服务创建事件封装
+├── Constants                        # 全局常量
 └── function.php                     # 通用函数库（可预定义覆盖）
 ```
 
