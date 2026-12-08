@@ -19,9 +19,11 @@ trait RoleTrait
         $options = $this->Model->order('sort', 'asc')->field(['id', 'name'])->where('status', 1)->all();
         $result = [];
         foreach ($options as $option) {
+            $id = $option->getAttr('id');
+            $name = $option->getAttr('name');
             $result[] = [
-                'label' => $option->getAttr('name'),
-                'value' => $option->getAttr('id'),
+                'label' => "$id-$name",
+                'value' => $id,
             ];
         }
         return $return ? $result : $this->success($result);
