@@ -163,27 +163,6 @@ class UserModel extends AbstractModel
 }
 ```
 
-### JWT Authentication Example
-
-```php
-<?php
-use BasicHub\EsCore\Common\Classes\Jwt;
-
-// Generate Token
-$jwt = new Jwt($secretKey);
-$token = $jwt->encode([
-    'user_id' => 1001,
-    'username' => 'john',
-    'exp' => time() + 7200
-]);
-
-// Verify Token
-$payload = $jwt->decode($token);
-if ($payload) {
-    echo "User ID: " . $payload['user_id'];
-}
-```
-
 ---
 
 ## 🔧 Common Commands
