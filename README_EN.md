@@ -58,8 +58,8 @@ composer require basic-hub/es-core
 
 ```
 src/
-├── Common/                           # Core common components
-│   ├── Classes/                      # Custom utility classes
+├── Common/                          # Core common components
+│   ├── Classes/                     # Custom utility classes
 │   │   ├── CtxManager               # Coroutine context manager (enhanced)
 │   │   ├── DateUtils                # Date time timezone utilities
 │   │   ├── ExceptionTrigger         # Exception reporting handler (Redis/HTTP)
@@ -69,24 +69,47 @@ src/
 │   │   ├── TablePart                # Database partition auto-management
 │   │   ├── Tree                     # Tree structure handler
 │   │   └── XlsWriter                # Excel import/export
-│   ├── CloudLib/                     # Multi-cloud unified interface
-│   │   └── Supports Tencent Cloud, Alibaba Cloud (extensible)
-│   ├── Exception/                    # Custom exception classes
-│   ├── Http/                         # HTTP related configurations
+│   ├── CloudLib/                    # Multi-cloud unified interface (supports Tencent Cloud, Alibaba Cloud, extensible)
+│   │   ├── Call                     # Third-party phone call services
+│   │   ├── Captcha                  # Cloud CAPTCHA (slider, puzzle, invisible)
+│   │   ├── Cdn                      # CDN - Content Delivery Network
+│   │   ├── Dns                      # DNS resolution
+│   │   ├── Domain                   # Domain query and operations
+│   │   ├── Email                    # Email delivery
+│   │   ├── Expense                  # Cloud account expense fetching
+│   │   ├── Geo                      # IP address parsing, ISO code conversion (alpha2, alpha3), ISP
+│   │   ├── Nas                      # NAS storage
+│   │   ├── Sms                      # SMS services
+│   │   ├── Ssl                      # SSL certificate management
+│   │   ├── Storage                  # Object storage
+│   │   └── Sts                      # Temporary access key management
+│   ├── Exception/                   # Custom exception classes
+│   ├── Http/                        # HTTP related configurations
+│   │   ├── HCurl                    # HTTP request class (coroutine client)
+│   │   ├── Hurl                     # HTTP request class (curl client)
 │   │   └── Code                     # HTTP response status codes (extendable)
-│   ├── Language/                     # Internationalization (I18N)
+│   ├── Language/                    # Internationalization (I18N)
 │   │   ├── Dictionary               # I18N dictionary (extendable)
 │   │   └── Languages                # I18N helper class
-│   ├── Logs/                         # Custom log handlers
-│   ├── Notify/                       # Multi-platform message push
+│   ├── Logs/                        # Custom log handlers
+│   ├── Notify/                      # Multi-platform message push
 │   │   ├── App                      # In-app push
+│   │   │    ├─ Dingtalk             # DingTalk internal app
+│   │   │    ├─ Feishu               # Feishu custom app
+│   │   │    └─ WeCom                # WeCom enterprise app
 │   │   ├── Template                 # WeChat template messages
 │   │   ├── Webhook                  # Webhook bots
+│   │   │    ├─ Dingtalk             # DingTalk custom bot
+│   │   │    ├─ Feishu               # Feishu custom bot
+│   │   │    ├─ WeCom                # WeCom bot
+│   │   │    ├─ Discord              
+│   │   │    ├─ MicrosoftTeams              
+│   │   │    ├─ Slack              
+│   │   │    └─ Telegram             
 │   │   └── Message                  # Message template base class
-│   ├── Geo/                          # IP geolocation parser
-│   ├── Openssl/                      # Encryption/Decryption (RSA/AES, extensible)
-│   └── OrmCache/                     # Model cache (String/Hash/Set/SplArray)
-├── Consumer/                         # Custom consumer processes
+│   ├── Openssl/                     # Encryption/Decryption (RSA/AES, extensible)
+│   └── OrmCache/                    # Model cache (String/Hash/Set/SplArray)
+├── Consumer/                        # Custom consumer processes
 │   └── Multi-task per process, Redis queue consumption
 ├── Crontab/                          # Scheduled task system
 │   └── Dynamic switch, environment control, parameter passing
@@ -107,6 +130,7 @@ src/
 ├── WebSocket/                        # WebSocket controllers
 ├── EventInitialize                  # EasySwoole initialize event wrapper
 ├── EventMainServerCreate            # EasySwoole main server create event wrapper
+├── Constants                        # Global constants
 └── function.php                     # Common function library (overridable)
 ```
 
