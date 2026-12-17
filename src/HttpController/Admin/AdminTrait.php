@@ -139,22 +139,4 @@ trait AdminTrait
             return $this->_edit($return);
         }
     }
-
-    final public function _getToken($return = false)
-    {
-        // 此接口比较重要，只允许超级管理员调用
-        if ( ! $this->isSuper()) {
-            throw new HttpParamException(lang(Dictionary::PERMISSION_DENIED));
-        }
-        if ( ! isset($this->get['id'])) {
-            throw new HttpParamException(lang(Dictionary::ADMIN_ADMINTRAIT_8));
-        }
-        $id = $this->get['id'];
-        $Admin = $this->Model->where(['id' => $id, 'status' => 1])->get();
-        if (empty($Admin)) {
-            throw new HttpParamException(lang(Dictionary::ADMIN_ADMINTRAIT_9));
-        }
-        $token = get_admin_jwt_token($Admin, ['expire' => 3600]);
-        return $return ? $token : $this->success($token);
-    }
 }

@@ -106,14 +106,19 @@ trait BaseControllerTrait
 
         $rsa = is_array($this->rsa) ? $this->rsa : [];
         $extend = $rsa + $this->requestParamsExtend();
-        foreach ($extend as $key => $value) {
-            foreach (['get', 'post', 'input'] as $proName) {
-                if (!empty($this->$proName) && !isset($this->$proName[$key])) {
-                    $this->$proName[$key] = $value;
+
+        // 将扩展参数合并到 get/post/input 中（不覆盖已有参数）
+        foreach (['get', 'post', 'input'] as $proName) {
+            if (!empty($this->$proName)) {
+                foreach ($extend as $key => $value) {
+                    if (!isset($this->$proName[$key])) {
+                        $this->$proName[$key] = $value;
+                    }
                 }
-                if (!empty($this->rsacfg['key'])) {
-                    unset($this->$proName[$this->rsacfg['key']]);
-                }
+            }
+            // 移除 RSA 密文参数
+            if (!empty($this->rsacfg['key'])) {
+                unset($this->$proName[$this->rsacfg['key']]);
             }
         }
     }
@@ -187,15 +192,19 @@ trait BaseControllerTrait
         ];
 
         $_body = $request->getBody()->__toString() ?: $request->getSwooleRequest()->rawContent();
-        $isJson = stripos($request->getHeaderLine('content-type'), '/json') !== false;
-        if ($isJson) {
+        $contentType = $request->getHeaderLine('content-type');
+
+        if (stripos($contentType, '/json') !== false) {
             $effect['JSON'] = json_decode($_body, true);
         }
 
-        $isXml = stripos($request->getHeaderLine('content-type'), '/xml') !== false;
-        if ($isXml) {
+        if (stripos($contentType, '/xml') !== false) {
             libxml_use_internal_errors(true);
-            $effect['XML'] = json_decode(json_encode(simplexml_load_string($_body, 'SimpleXMLElement', LIBXML_NOCDATA)), true);
+            $xmlObj = simplexml_load_string($_body, 'SimpleXMLElement', LIBXML_NOCDATA);
+            if ($xmlObj !== false) {
+                $effect['XML'] = json_decode(json_encode($xmlObj), true);
+            }
+            libxml_clear_errors();
         }
 
         // 去除空值

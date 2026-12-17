@@ -56,7 +56,7 @@ class Alibaba extends Base
                 'accountName' => $this->firstFromAddress ?: $this->accountName,
                 'addressType' => $this->addressType,
                 'toAddress' => $this->toAddress,
-                'subject' => $this->subject,
+                'subject' => $this->getSubject($this->subject),
                 'htmlBody' => $this->htmlBody,
             ]);
             $Config = new Config([
