@@ -51,16 +51,6 @@ class Tencent extends Base
      */
     protected $region = '';
 
-    protected function getTemplateId()
-    {
-        if (is_array($this->templateId)) {
-            // key不存在则使用默认模板id
-            return $this->templateId[$this->templateKey] ?? $this->templateId['default'];
-        } else {
-            return $this->templateId;
-        }
-    }
-
     /**
      * @document 关于黑名单描述 https://cloud.tencent.com/document/product/1288/51031
      * @document 发送邮件 https://cloud.tencent.com/document/product/1288/51034
@@ -85,10 +75,10 @@ class Tencent extends Base
                 'FromEmailAddress' => $this->firstFromAddress ?: $this->fromEmailAddress,
                 // 最多支持50人
                 'Destination' => $destination,
-                'Subject' => $this->subject,
+                'Subject' => $this->getSubject($this->subject),
                 'Template' => [
                     // 腾讯云的此参数要求为int
-                    'TemplateID' => intval($this->getTemplateId()),
+                    'TemplateID' => intval($this->getTplId($this->templateId)),
                     'TemplateData' => json_encode($params),
                 ],
             ]));
