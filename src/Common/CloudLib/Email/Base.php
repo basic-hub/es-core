@@ -25,9 +25,9 @@ abstract class Base  extends SplBean implements EmailInterface
           // 主题-英文
           'verify_code_en' => 'Your verification code',
           // 主题-韩文
-          'verify_code_ko' => '[서비스명] 이메일 인증번호 안내',
+          'verify_code_ko' => '이메일 인증번호 안내',
           // 主题-日文
-          'verify_code_ja' => '【サービス名】メール認証コードのお知らせ',
+          'verify_code_ja' => 'メール認証コードのお知らせ',
       ],
       'templateId' => [
           // 验证码-简中
