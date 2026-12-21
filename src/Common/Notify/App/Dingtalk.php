@@ -30,7 +30,7 @@ class Dingtalk extends Base
      * - chatid: 发送消息到指定群聊（需要先把应用添加到群里）
      * @var string
      */
-    protected $receiveIdType = 'userid';
+    protected $receiveIdType = 'chatid';
 
     /**
      * 消息接收者ID

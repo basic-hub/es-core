@@ -88,4 +88,9 @@ class Dictionary extends AbstractDictionary
     const JWT_EXPIRED = 'JWT_EXPIRED';
     // jwt 其他异常
     const JWT_OTHER = 'JWT_OTHER';
+
+    // 请求限流
+    const REQUEST_LIMIT = 'REQUEST_LIMIT';
+    // 并发锁
+    const REQUEST_LOCK = 'REQUEST_LOCK';
 }

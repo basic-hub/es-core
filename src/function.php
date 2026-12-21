@@ -2306,13 +2306,11 @@ if (!function_exists('request_limit')) {
                 'ip' => [
                     'interval' => 86400,
                     'times' => 5,
-                    'limit_msg' => '此ip注册数已达上限',
                     'limit_code' => 422
                 ],
                 'devid' => [
                     'interval' => 86400,
                     'times' => 3,
-                    'limit_msg' => '此设备注册数已达上限',
                     'limit_code' => 423
                 ],
             ],
@@ -2327,7 +2325,7 @@ if (!function_exists('request_limit')) {
                 if ($redis->exists($lkey)) {
                     // 请求开始时还未自增
                     if (!$isWhite && $redis->get($lkey) > $lv['times']) {
-                        throw new HttpParamException($lv['limit_msg'], $lv['limit_code']);
+                        throw new HttpParamException(langsf(Dictionary::REQUEST_LIMIT, "{$cfgKey}_{$lk}"), $lv['limit_code']);
                     }
                 } else {
                     $redis->setEx($lkey, $lv['interval'], 0);
@@ -2373,7 +2371,6 @@ if (!function_exists('request_lock')) {
                 'uid' => [
                     'required' => true,
                     'interval' => 3,
-                    'limit_msg' => '操作过于频繁，请稍后再试',
                     'limit_code' => 422,
                 ],
                 // 支持多key加锁
@@ -2381,7 +2378,6 @@ if (!function_exists('request_lock')) {
                     'keys' => ['username', 'type'],
                     'required' => true,
                     'interval' => 3,
-                    'limit_msg' => '操作过于频繁，请稍后再试',
                     'limit_code' => 422,
                 ],
             ],
@@ -2417,7 +2413,7 @@ if (!function_exists('request_lock')) {
                     // 永久key，强制修复TTL
                     $redis->expire($lkey, $lv['interval']);
                 }
-                throw new HttpParamException($lv['limit_msg'], $lv['limit_code']);
+                throw new HttpParamException(langsf(Dictionary::REQUEST_LOCK, "{$cfgKey}_{$lk}"), $lv['limit_code']);
             }
         }
     }
