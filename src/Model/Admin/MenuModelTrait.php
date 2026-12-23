@@ -66,20 +66,19 @@ trait MenuModelTrait
 
     /**
      * 角色组权限码
-     * @param int $rid
+     * @param array $role
      * @return array
      * @throws \EasySwoole\Mysqli\Exception\Exception
      * @throws \EasySwoole\ORM\Exception\Exception
      * @throws \Throwable
      */
-    public function permCode($rid): array
+    public function permCode($role): array
     {
         $where = ['permission' => ['', '<>']];
 
-        if ( ! is_super($rid)) {
-            /** @var AbstractModel $Role */
-            $Role = model_admin('Role');
-            $menuIds = $Role->where('id', $rid)->val('menu');
+        // 非超管 && 限菜单权限，则需要根据 菜单id去查询。 chk_menu:0-无限制，1-权限校验
+        if ( ! is_super($role['id']) && $role['chk_menu'] === 1) {
+            $menuIds = is_array($role['menu']) ? $role['menu'] : explode(',', $role['menu']);
             if (empty($menuIds)) {
                 return [];
             }

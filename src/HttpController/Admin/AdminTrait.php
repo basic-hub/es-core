@@ -77,7 +77,7 @@ trait AdminTrait
     {
         /** @var \App\Model\Admin\Menu $model */
         $model = model_admin('Menu');
-        $code = $model->permCode($this->operinfo['rid']);
+        $code = $model->permCode($this->operinfo['role']);
         return $return ? $code : $this->success($code);
     }
 
