@@ -2240,13 +2240,14 @@ if (!function_exists('aes_encrypt')) {
      * AES加密
      * @param string $data
      * @param string $secret 密钥，base64_decode格式
+     * @param array $attrs 需要传递给Aes类的其他属性
      * @return string
      */
-    function aes_encrypt(string $data, $secret = '')
+    function aes_encrypt(string $data, $secret = '', $attrs = [])
     {
         $secret = $secret ?: config('ENCRYPT.aes_secret');
 
-        $Aes = new \BasicHub\EsCore\Common\Openssl\Aes(['secret' => $secret]);
+        $Aes = new \BasicHub\EsCore\Common\Openssl\Aes(['secret' => $secret] + $attrs);
         return $Aes->encrypt($data);
     }
 }
@@ -2256,13 +2257,14 @@ if (!function_exists('aes_decrypt')) {
      * AES解密
      * @param string $decrypt
      * @param string $secret 密钥，base64_decode格式
+     * @param array $attrs 需要传递给Aes类的其他属性
      * @return string
      */
-    function aes_decrypt(string $decrypt, $secret = '')
+    function aes_decrypt(string $decrypt, $secret = '', $attrs = [])
     {
         $secret = $secret ?: config('ENCRYPT.aes_secret');
 
-        $Aes = new \BasicHub\EsCore\Common\Openssl\Aes(['secret' => $secret]);
+        $Aes = new \BasicHub\EsCore\Common\Openssl\Aes(['secret' => $secret] + $attrs);
         return $Aes->decrypt($decrypt);
     }
 }
