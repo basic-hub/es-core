@@ -42,7 +42,7 @@ trait GameTrait
 
     final public function _options($return = false)
     {
-        $options = $this->Model->where('status', 1)->order('sort', 'asc')->field(['id', 'name'])->all();
+        $options = $this->Model->where('status', 1)->setOrder()->field(['id', 'name'])->all();
         $result = [];
         foreach ($options as $option) {
             $result[] = [
